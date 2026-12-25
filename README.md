@@ -11,9 +11,28 @@
 
 A feed-forward neural network built from first principles in NumPy: forward pass,
 **hand-derived backpropagation**, SGD with momentum, Adam, dropout, early
-stopping — and a numerical gradient check that proves the maths is right.
+stopping, and a numerical gradient check that proves the maths is right.
 
 No PyTorch, no TensorFlow, no autograd. About 600 lines you can read in a sitting.
+
+## Try it in the browser
+
+The [live demo](https://umer-78.github.io/neural-network-from-scratch/) runs the
+trained network from this repository, not a stand-in:
+
+- **Draw a digit** and the network reads it as you draw. A 3D view shows which of
+  its 202 neurons fire and which connections carried the decision, and a small
+  picture marks the strokes that argued for and against the answer.
+- **Train one yourself** on spirals, rings, moons, corners or points you place by
+  hand. The network's answer is a sheet that bends in 3D as it learns, with a
+  held-back quarter of the points to show when it is only memorising.
+- **Check the calculus.** The page nudges every weight and compares the measured
+  slope with backprop's, then lets you break the backward pass to see it caught.
+- **See every mistake.** All 6 of the 360 held-out digits it misreads, and the
+  full confusion matrix behind them.
+
+`tools/export_demo.py` writes the weights and test set the page uses, and
+`tests/web` checks that the browser gives the same answer as Python on all 360.
 
 ![Learning curves](reports/learning-curves.png)
 
@@ -112,24 +131,27 @@ net.save("models/digits")
   batch size 8 and 128.
 - **Early stopping restores the best weights**, not the last ones, so the reported
   score matches the model you keep.
-- **Dropout is off at inference** — one of the easiest bugs to ship, and the tests check it.
+- **Dropout is off at inference**: one of the easiest bugs to ship, and the tests check it.
 
 ## Tests
 
 ```bash
 ruff check .
-python -m pytest -q      # 20 tests
+python -m pytest -q                 # 20 tests of the package
+node --test tests/web/*.test.mjs    # 17 tests of the demo's page and engine
 ```
 
 They cover layer shapes and derivatives, softmax stability at 1000, inverted
 dropout, cross-entropy against hand-computed values, the gradient check on three
 architectures, learning XOR (impossible without a hidden layer), early stopping,
-and saving and reloading weights.
+and saving and reloading weights. The demo's tests compare the browser network with
+the Python one digit by digit, run the gradient check for ReLU, tanh and sigmoid,
+make sure a planted bug is caught, and feed it digits drawn in pen strokes.
 
 ## Not in scope
 
 Convolutions, recurrent layers, batch norm and GPU support. For real work use
-PyTorch — the point here is to show what it does underneath.
+PyTorch: the point here is to show what it does underneath.
 
 ## License
 
