@@ -138,7 +138,7 @@ net.save("models/digits")
 ```bash
 ruff check .
 python -m pytest -q                 # 20 tests of the package
-node --test tests/web/*.test.mjs    # 11 tests of the demo's engine
+node --test tests/web/*.test.mjs    # 17 tests of the demo's page and engine
 ```
 
 They cover layer shapes and derivatives, softmax stability at 1000, inverted

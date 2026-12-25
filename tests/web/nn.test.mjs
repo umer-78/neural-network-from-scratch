@@ -24,7 +24,10 @@ test('the figures on the page follow from the test set itself', () => {
   const wrong = [...digits.labels].flatMap((l, i) => (l === digits.guesses[i] ? [] : [i]));
   assert.deepEqual(wrong, digits.wrong);
   assert.equal(digits.test_accuracy, Number((1 - wrong.length / digits.labels.length).toFixed(4)));
-  assert.equal(digits.confusion.flat().reduce((a, b) => a + b), digits.labels.length);
+  assert.equal(
+    digits.confusion.flat().reduce((a, b) => a + b),
+    digits.labels.length,
+  );
 });
 
 for (const activation of ['relu', 'tanh', 'sigmoid']) {
@@ -45,36 +48,71 @@ test('a planted bug in backprop is caught by the gradient check', () => {
 });
 
 test('a hidden layer learns XOR and a straight line cannot', () => {
-  const rng = mulberry32(1), { X, y } = DATASETS.xor(rng, 200, 0);
-  const deep = new Net([2, 8, 2], { seed: 1 }), line = new Net([2, 2], { seed: 1 });
-  const a = new Adam(0.03), b = new Adam(0.03);
-  for (let e = 0; e < 80; e++) { deep.epoch(X, y, a, rng); line.epoch(X, y, b, rng); }
+  const rng = mulberry32(1);
+  const { X, y } = DATASETS.xor(rng, 200, 0);
+  const deep = new Net([2, 8, 2], { seed: 1 });
+  const line = new Net([2, 2], { seed: 1 });
+  const a = new Adam(0.03);
+  const b = new Adam(0.03);
+  for (let e = 0; e < 80; e++) {
+    deep.epoch(X, y, a, rng);
+    line.epoch(X, y, b, rng);
+  }
   assert.ok(deep.accuracy(X, y) > 0.95);
   assert.ok(line.accuracy(X, y) < 0.75);
 });
 
 test('SGD with momentum lowers the loss on every dataset', () => {
   for (const name of Object.keys(DATASETS)) {
-    const rng = mulberry32(2), { train, test: held } = split(DATASETS[name](rng, 240, 0.1), rng);
+    const rng = mulberry32(2);
+    const { train, test: held } = split(DATASETS[name](rng, 240, 0.1), rng);
     assert.equal(train.X.length, 180);
     assert.equal(held.X.length, 60);
-    const net = new Net([2, 16, 16, 2], { seed: 4 }), before = net.loss(train.X, train.y), opt = new SGD(0.05);
+    const net = new Net([2, 16, 16, 2], { seed: 4 });
+    const before = net.loss(train.X, train.y);
+    const opt = new SGD(0.05);
     for (let e = 0; e < 40; e++) net.epoch(train.X, train.y, opt, rng);
     assert.ok(net.loss(train.X, train.y) < before * 0.7, name);
   }
 });
 
 // digits drawn as a person would, in pen strokes on a 280-dot pad
-const arc = (cx, cy, rx, ry, from, to, n = 24) => Array.from({ length: n + 1 }, (_, i) => { const t = ((from + ((to - from) * i) / n) * Math.PI) / 180; return [cx + rx * Math.cos(t), cy + ry * Math.sin(t)]; });
+const arc = (cx, cy, rx, ry, from, to, n = 24) =>
+  Array.from({ length: n + 1 }, (_, i) => {
+    const t = ((from + ((to - from) * i) / n) * Math.PI) / 180;
+    return [cx + rx * Math.cos(t), cy + ry * Math.sin(t)];
+  });
 const DRAWN = {
   0: [arc(140, 140, 55, 90, -90, 270)],
-  1: [[[115, 80], [145, 45], [145, 240]]],
+  1: [
+    [
+      [115, 80],
+      [145, 45],
+      [145, 240],
+    ],
+  ],
   2: [[...arc(140, 95, 50, 48, 190, 385), [95, 230], [200, 230]]],
   3: [[...arc(135, 95, 48, 45, 200, 440), ...arc(135, 185, 55, 50, 280, 520)]],
-  4: [[[150, 45], [85, 165], [205, 165]], [[170, 100], [165, 240]]],
+  4: [
+    [
+      [150, 45],
+      [85, 165],
+      [205, 165],
+    ],
+    [
+      [170, 100],
+      [165, 240],
+    ],
+  ],
   5: [[[195, 50], [110, 50], [102, 130], ...arc(140, 178, 55, 55, 230, 490)]],
   6: [[[170, 45], [115, 120], ...arc(140, 185, 48, 50, 180, 540)]],
-  7: [[[90, 55], [195, 55], [125, 240]]],
+  7: [
+    [
+      [90, 55],
+      [195, 55],
+      [125, 240],
+    ],
+  ],
 };
 test('a drawing goes through the same steps as the training images', () => {
   const g = toGrid(DRAWN[0]);
@@ -87,10 +125,15 @@ test('a drawing goes through the same steps as the training images', () => {
 });
 test('clearly drawn digits are read correctly', () => {
   const net = model();
-  for (const [digit, strokes] of Object.entries(DRAWN)) assert.equal(argmax(net.forward(toGrid(strokes).map((v) => v / 16))), Number(digit), `drawn ${digit}`);
+  for (const [digit, strokes] of Object.entries(DRAWN))
+    assert.equal(argmax(net.forward(toGrid(strokes).map((v) => v / 16))), Number(digit), `drawn ${digit}`);
 });
 test('evidence adds up to the score it explains, once the biases are set aside', () => {
-  const net = model(), x = image(3), k = argmax(net.forward(x)), e = evidence(net, x, k), total = e.reduce((a, b) => a + b, 0);
+  const net = model();
+  const x = image(3);
+  const k = argmax(net.forward(x));
+  const e = evidence(net, x, k);
+  const total = e.reduce((a, b) => a + b, 0);
   assert.equal(e.length, 64);
   assert.ok(total > 0, 'the winning class has pixels on its side');
 });
