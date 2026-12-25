@@ -4,8 +4,8 @@
   <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; upgrade-insecure-requests">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>nnscratch — Live Neural Network Training Demo</title>
-  <meta name="description" content="Train a tiny neural network from scratch in the browser on XOR or spiral data — watch the loss curve and decision boundary evolve live.">
+  <title>Neural network from scratch: draw a digit and watch it think</title>
+  <meta name="description" content="A neural network written by hand in NumPy, with no PyTorch and no autograd. Draw a digit and watch the trained network read it, train a small one yourself, and check the calculus behind it, all in your browser.">
   <meta name="theme-color" content="#546bdc" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0c0f19" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%232563eb'/><stop offset='1' stop-color='%237c3aed'/></linearGradient></defs><rect width='32' height='32' rx='8' fill='url(%23g)'/><text x='16' y='22' font-size='16' text-anchor='middle' fill='white' font-family='system-ui' font-weight='bold'>N</text></svg>">
@@ -315,20 +315,21 @@
 <!-- og -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Umer Hashmi · projects">
-<meta property="og:title" content="nnscratch — Live Neural Network Training Demo">
-<meta property="og:description" content="Train a tiny neural network from scratch in the browser on XOR or spiral data — watch the loss curve and decision boundary evolve live.">
+<meta property="og:title" content="Neural network from scratch: draw a digit and watch it think">
+<meta property="og:description" content="A neural network written by hand in NumPy, with no PyTorch and no autograd. Draw a digit and watch the trained network read it, train a small one yourself, and check the calculus behind it, all in your browser.">
 <meta property="og:url" content="https://umer-78.github.io/neural-network-from-scratch/">
 <meta property="og:image" content="https://umer-78.github.io/neural-network-from-scratch/og.jpg">
-<meta property="og:image:alt" content="nnscratch — Live Neural Network Training Demo: the live demo">
+<meta property="og:image:alt" content="Neural network from scratch: draw a digit and watch it think">
 <meta name="twitter:card" content="summary_large_image">
 <!-- /og -->
 <style id="fx-look">:root[data-look] { --font: 'Inter', system-ui, -apple-system, "Segoe UI", sans-serif; --fx-display: 'Space Grotesk', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --fx-display-weight: 700; --fx-tracking: -0.035em; --fx-title-case: none; --fx-radius: 22px; --fx-hero-radius: 30px; --fx-control-radius: 999px; --accent: #546bdc; --accent-hover: #4558c8; --accent-soft: #edf1ff; --accent-glow: rgb(84 107 220 / 0.16); --on-accent: #ffffff; --fx-2: #b07a13; --fx-3: #ec7a3a; --bg: #f7f9ff; --bg-elevated: #fdfdff; --surface: #fefeff; --surface-2: #f0f3fd; --surface-3: #e7ebf6; --border: #d9deea; --border-strong: #bfc4d2; --line: #d9deea; }
 @media (prefers-color-scheme: dark) { :root[data-look]:not([data-theme="light"]) { --accent: #8099fa; --accent-hover: #98aefc; --accent-soft: rgb(128 153 250 / 0.14); --accent-glow: rgb(128 153 250 / 0.2); --on-accent: #0d111f; --fx-2: #e3a438; --fx-3: #ffa476; --bg: #0c0f19; --bg-elevated: #121620; --surface: #151925; --surface-2: #1d212d; --surface-3: #272b38; --border: #2c303b; --border-strong: #3e424d; --line: #2c303b; } }
 :root[data-look][data-theme="dark"] { --accent: #8099fa; --accent-hover: #98aefc; --accent-soft: rgb(128 153 250 / 0.14); --accent-glow: rgb(128 153 250 / 0.2); --on-accent: #0d111f; --fx-2: #e3a438; --fx-3: #ffa476; --bg: #0c0f19; --bg-elevated: #121620; --surface: #151925; --surface-2: #1d212d; --surface-3: #272b38; --border: #2c303b; --border-strong: #3e424d; --line: #2c303b; }</style>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.min.js" data-fx>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.186.1/+esm" data-fx>
 <link rel="modulepreload" href="fx3d.js" data-fx>
 <link rel="canonical" href="https://umer-78.github.io/neural-network-from-scratch/">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "nnscratch — Live Neural Network Training Demo", "url": "https://umer-78.github.io/neural-network-from-scratch/", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any (runs in a web browser)", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Umer Hashmi", "url": "https://umer-78.github.io/"}, "description": "Train a tiny neural network from scratch in the browser on XOR or spiral data — watch the loss curve and decision boundary evolve live.", "image": "https://umer-78.github.io/neural-network-from-scratch/og.jpg", "sameAs": "https://github.com/umer-78/neural-network-from-scratch"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Neural network from scratch: draw a digit and watch it think", "url": "https://umer-78.github.io/neural-network-from-scratch/", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any (runs in a web browser)", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Umer Hashmi", "url": "https://umer-78.github.io/"}, "description": "A neural network written by hand in NumPy, with no PyTorch and no autograd. Draw a digit and watch the trained network read it, train a small one yourself, and check the calculus behind it, all in your browser.", "image": "https://umer-78.github.io/neural-network-from-scratch/og.jpg", "sameAs": "https://github.com/umer-78/neural-network-from-scratch"}</script>
+<link rel="stylesheet" href="viz.css"><link rel="stylesheet" href="app.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -341,640 +342,123 @@
     <a class="site-crumb" href="https://umer-78.github.io/">← All projects</a>
     <header class="top">
       <span class="fx-eyebrow">Machine learning &amp; AI · Python</span>
-      <div class="brand">
-        <div class="icon">N</div>
-        <div>
-          <h1>nnscratch</h1>
-          <p class="sub">A feed-forward network from first principles — hand-derived backprop, SGD/Adam, live in your browser. No PyTorch, no autograd.</p>
-        </div>
-      </div>
+      <div class="brand"><div>
+          <h1>A neural network, written by hand</h1>
+          <p class="sub">nnscratch learns to read handwriting with about 600 lines of NumPy. No PyTorch, no autograd: every derivative is worked out by hand. Draw a digit and watch it decide.</p>
+      </div></div>
       <div class="actions">
-        <a class="btn" href="https://github.com/umer-78/neural-network-from-scratch">GitHub</a>
+        <a class="btn primary" href="#draw">Draw a digit</a>
+        <a class="btn" href="https://github.com/umer-78/neural-network-from-scratch">See the code</a>
       </div>
-      <div class="fx-tags"><div><span>python</span><span>numpy</span><span>backpropagation</span><span>deep-learning</span></div></div>
+      <div class="fx-stats"><div><b>98.3%</b><span>right on 360 digits kept out of training</span></div><div><b>17,226</b><span>weights, all trained by this code</span></div><div><b>0</b><span>libraries doing the learning</span></div></div>
     </header>
 
-    <section class="card" aria-labelledby="train-h">
-      <h2 id="train-h"><span class="section-num">01</span> Train live</h2>
-      <p class="muted" style="margin-top:0">Same layer maths as the Python package: Dense + He init, ReLU, softmax cross-entropy whose gradient folds the Jacobian into <code class="mono">p − y</code>, batch-averaged gradients, and an optimiser of your choice.</p>
-      <div class="row" style="margin-bottom:10px">
-        <div>
-          <label for="dataset">Dataset</label>
-          <select id="dataset">
-            <option value="xor" selected>XOR</option>
-            <option value="spiral">two spirals</option>
-            <option value="moons">two moons</option>
-          </select>
-        </div>
-        <div>
-          <label for="hidden">Hidden units <span class="mono" id="hidVal">8</span></label>
-          <input id="hidden" type="range" min="2" max="32" step="2" value="8">
-        </div>
-        <div>
-          <label for="optim">Optimiser</label>
-          <select id="optim">
-            <option value="adam" selected>adam</option>
-            <option value="sgd">sgd + momentum</option>
-          </select>
-        </div>
-        <div>
-          <label for="lr">Learning rate <span class="mono" id="lrVal">0.05</span></label>
-          <input id="lr" type="range" min="0.005" max="0.3" step="0.005" value="0.05">
-        </div>
-        <button class="primary" id="playBtn">Train</button>
-        <button id="resetBtn">Reset</button>
-      </div>
-      <div class="viz">
-        <div>
-          <canvas id="boundary" width="480" height="400" role="img" aria-label="Decision boundary of the neural network"></canvas>
-          <div class="legend">
-            <span><span class="dot" style="background:#2563eb"></span>class 0</span>
-            <span><span class="dot" style="background:#dc2626"></span>class 1</span>
-            <span class="muted">background = predicted class</span>
+    <section class="card" id="draw" aria-labelledby="draw-h" data-fx-noreset>
+      <h2 id="draw-h">Draw a digit</h2>
+      <p class="lead">Your drawing is shrunk to 8 by 8 pixels, the size this network was trained on, and pushed through its three layers. Each sheet lights up where its neurons fire.</p>
+      <div class="reader">
+        <div class="pad-col">
+          <div class="pad" id="padBox">
+            <canvas id="pad" width="280" height="280" aria-label="Drawing pad. Draw a digit from 0 to 9 with a mouse, finger or pen."></canvas>
+            <p id="padHint">Draw here, 0 to 9</p>
+          </div>
+          <div class="pad-tools">
+            <button type="button" id="clearPad">Clear</button>
+            <button type="button" id="realDigit">Use a real one</button>
+            <button type="button" id="wrongDigit">One it gets wrong</button>
+          </div>
+          <div class="seen">
+            <canvas id="seen" width="128" height="128" role="img" aria-label="The 8 by 8 image the network receives"></canvas>
+            <p id="seenNote">What the network receives: 64 numbers.</p>
           </div>
         </div>
-        <div>
-          <canvas id="loss" width="400" height="400" role="img" aria-label="Training loss curve"></canvas>
-          <div class="legend"><span class="muted">cross-entropy loss per epoch (log scale)</span></div>
+        <div class="stage3d" id="brain" aria-label="The network in 3D: input, two hidden layers and ten outputs. Drag or use the arrow keys to turn it."></div>
+        <div class="verdict" aria-live="polite">
+          <p class="call" id="call">Waiting for a drawing</p>
+          <ol class="odds" id="odds"></ol>
+          <p class="why" id="why"></p>
         </div>
       </div>
-      <div class="stats" id="stats"></div>
-      <div class="arch" id="arch"></div>
     </section>
 
-    <section class="card" aria-labelledby="how-h">
-      <h2 id="how-h"><span class="section-num">02</span> What is implemented</h2>
-      <ul class="muted" style="margin:0; padding-left:1.2em; line-height:1.7">
-        <li><strong>Dense layers</strong> with He/Xavier init; gradients averaged over the batch so the learning rate means the same thing at batch size 8 and 128.</li>
-        <li><strong>ReLU / sigmoid / tanh / softmax</strong> — softmax max-shifted for stability.</li>
-        <li><strong>Cross-entropy after softmax</strong>: <code class="mono">dL/dz = p − y</code> in one step avoids building the full Jacobian.</li>
-        <li><strong>SGD with momentum</strong> and <strong>Adam with bias correction</strong>.</li>
-        <li><strong>Gradient check</strong> in the package compares every analytic gradient to a central finite difference (~1e-8).</li>
-      </ul>
-      <p class="muted" style="margin-bottom:0">XOR is impossible without a hidden layer — if the boundary collapses to a line, something is wrong with backprop.</p>
+    <section class="card" id="train" aria-labelledby="train-h" data-fx-noreset>
+      <h2 id="train-h">Now train one yourself</h2>
+      <p class="lead">The network bends a sheet. It has to rise to meet every orange point and dip to meet every blue one. It trains on three quarters of the points, and the rest are held back to show whether it learned the shape or only memorised it.</p>
+      <div class="bench">
+        <div class="knobs">
+          <div class="field"><span class="lab" id="data-l">Problem</span><div class="seg" id="dataset" role="group" aria-labelledby="data-l"></div></div>
+          <div class="field"><label for="layers">Hidden layers <output id="layersV">2</output></label><input id="layers" type="range" min="0" max="3" step="1" value="2"></div>
+          <div class="field"><label for="units">Neurons in each <output id="unitsV">8</output></label><input id="units" type="range" min="2" max="12" step="1" value="8"></div>
+          <div class="field"><label for="noise">Noise in the points <output id="noiseV">15%</output></label><input id="noise" type="range" min="0" max="50" step="5" value="15"></div>
+          <div class="field"><label for="rate">Learning rate <output id="rateV">0.01</output></label><input id="rate" type="range" min="0" max="6" step="1" value="3"></div>
+          <div class="two">
+            <div class="field"><label for="act">Activation</label><select id="act"><option value="relu">ReLU</option><option value="tanh">Tanh</option><option value="sigmoid">Sigmoid</option></select></div>
+            <div class="field"><label for="opt">Optimiser</label><select id="opt"><option value="adam">Adam</option><option value="sgd">SGD, momentum</option></select></div>
+          </div>
+          <div class="go"><button type="button" class="primary" id="run">Train</button><button type="button" id="step">One pass</button><button type="button" id="again">Start over</button></div>
+        </div>
+        <div class="view">
+          <div class="view-bar"><div class="seg" id="viewMode" role="group" aria-label="View"><button type="button" data-v="3d" aria-pressed="true">Sheet in 3D</button><button type="button" data-v="flat" aria-pressed="false">From above</button></div>
+            <div class="seg" id="paint" role="group" aria-label="Add points" hidden><button type="button" data-c="1" aria-pressed="true">Add orange</button><button type="button" data-c="0" aria-pressed="false">Add blue</button><button type="button" data-c="x">Remove all</button></div></div>
+          <div class="surface"><div class="stage3d" id="sheet" aria-label="The network's answer as a surface in 3D. Drag or use the arrow keys to turn it."></div><canvas id="flat" hidden aria-label="The network's answer from above. Click to add a point."></canvas></div>
+        </div>
+        <div class="readout">
+          <dl id="score"></dl>
+          <div id="lossChart"></div>
+          <p class="insight" id="insight" aria-live="polite"></p>
+        </div>
+      </div>
+      <h3>What each neuron looks for</h3>
+      <p class="lead small">Every square shows where one neuron fires. The first layer can only draw straight edges. Later layers combine them into shapes.</p>
+      <div class="scroll-x"><canvas id="wires" role="img" aria-label="Diagram of the network with a small map of where each neuron fires"></canvas></div>
     </section>
 
-    <footer>20 tests · Python 3.10–3.12 · NumPy only · Built by <a href="https://github.com/umer-78">Umer Hashmi</a></footer>
+    <section class="card" id="proof" aria-labelledby="proof-h" data-fx-noreset>
+      <div class="proof">
+        <div>
+          <h2 id="proof-h">Is the calculus right?</h2>
+          <p class="lead">Backpropagation gives a slope for every weight. The honest way to check one is to nudge that weight a millionth each way and measure how the loss really moves. If the two agree, the dots sit on the line. Break the code on purpose and see them leave it.</p>
+          <div class="seg" id="bug" role="group" aria-label="Which backprop to check"><button type="button" data-b="" aria-pressed="true">The real code</button><button type="button" data-b="slope" aria-pressed="false">Forget the activation’s slope</button><button type="button" data-b="average" aria-pressed="false">Forget to average the batch</button></div>
+          <p class="verdict-line" id="proofLine" aria-live="polite"></p>
+          <p class="fine">This checks a fresh copy of the network you built above, on 16 of its points. The project runs the same check on every change, so a wrong derivative can’t be merged.</p>
+        </div>
+        <div class="scatter" id="scatter"></div>
+      </div>
+    </section>
+
+    <section class="card" id="results" aria-labelledby="results-h" data-fx-noreset>
+      <h2 id="results-h">Where it goes wrong</h2>
+      <p class="lead" id="resultsLead"></p>
+      <div class="results">
+        <div>
+          <div class="matrix" id="matrix" role="group" aria-label="Every test digit, by what it was and what the network said"></div>
+          <p class="fine">Rows are the true digit, columns the answer. Choose any square to see those digits.</p>
+        </div>
+        <div>
+          <h3 id="pickedH"></h3>
+          <div class="thumbs" id="thumbs"></div>
+          <h3>Learning to read, pass by pass</h3>
+          <div id="curve"></div>
+          <p class="fine">Loss on the 360 held-out digits. Training stops early using this same curve, so treat 98.3% as slightly generous.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="code" aria-labelledby="code-h">
+      <h2 id="code-h">The part people usually skip</h2>
+      <p class="lead">This is the backward pass of a dense layer, as it stands in the project. Three lines, and the network can learn.</p>
+<pre><code>def backward(self, grad):
+    n = self._x.shape[0]
+    self.dW = self._x.T @ grad / n   <i># how each weight moved the loss</i>
+    self.db = grad.mean(axis=0)
+    return grad @ self.W.T           <i># what to tell the layer before</i></code></pre>
+      <p class="fine">Run it yourself: <code>pip install -e .</code>, then <code>nnscratch train</code>. It reaches the same 98.3% in under a second.</p>
+    </section>
+
+    <footer>The network, its weights and every figure here come from <a href="https://github.com/umer-78/neural-network-from-scratch">the project’s own code</a>. Built by <a href="https://github.com/umer-78">Umer Hashmi</a>.</footer>
   </div>
-
-  <script>
-    // === RNG / data ===
-    function mulberry32(a) {
-      return function () {
-        let t = (a += 0x6d2b79f5);
-        t = Math.imul(t ^ (t >>> 15), t | 1);
-        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-      };
-    }
-    function gauss(rng) {
-      let u = 0, v = 0;
-      while (u === 0) u = rng();
-      while (v === 0) v = rng();
-      return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
-    }
-
-    function makeData(kind, n = 200, seed = 3) {
-      const rng = mulberry32(seed);
-      const X = [], y = [];
-      if (kind === "xor") {
-        for (let i = 0; i < n; i++) {
-          const x1 = rng() * 2 - 1, x2 = rng() * 2 - 1;
-          X.push([x1, x2]);
-          y.push((x1 * x2 > 0) ? 1 : 0);
-        }
-      } else if (kind === "moons") {
-        for (let i = 0; i < n; i++) {
-          const label = i % 2;
-          const t = Math.PI * (i / n);
-          let x1, x2;
-          if (label === 0) { x1 = Math.cos(t); x2 = Math.sin(t); }
-          else { x1 = 1 - Math.cos(t); x2 = 0.5 - Math.sin(t); }
-          X.push([x1 + gauss(rng) * 0.12, x2 + gauss(rng) * 0.12]);
-          y.push(label);
-        }
-      } else { // spiral
-        for (let i = 0; i < n; i++) {
-          const label = i % 2;
-          const t = 2.5 * Math.PI * (i / n);
-          const r = t * 0.28;
-          const noise = 0.18;
-          X.push([
-            Math.cos(t + label * Math.PI) * r + gauss(rng) * noise,
-            Math.sin(t + label * Math.PI) * r + gauss(rng) * noise,
-          ]);
-          y.push(label);
-        }
-      }
-      // one-hot
-      const Y = y.map((v) => [1 - v, v]); // index 0 = class 0, index 1 = class 1
-      return { X, y, Y };
-    }
-
-    // === Tiny MLP with hand backprop (ports nnscratch) ===
-    function initNet(nIn, nHidden, nOut, seed = 0) {
-      const rng = mulberry32(seed + 1);
-      const scale1 = Math.sqrt(2 / nIn);
-      const scale2 = Math.sqrt(1 / nHidden);
-      return {
-        nIn, nHidden, nOut,
-        W1: Array.from({ length: nIn }, () => Array.from({ length: nHidden }, () => gauss(rng) * scale1)),
-        b1: new Array(nHidden).fill(0),
-        W2: Array.from({ length: nHidden }, () => Array.from({ length: nOut }, () => gauss(rng) * scale2)),
-        b2: new Array(nOut).fill(0),
-        // adam state
-        m: null, v: null, t: 0,
-      };
-    }
-
-    function forward(net, x, cache) {
-      const z1 = new Array(net.nHidden);
-      const a1 = new Array(net.nHidden);
-      for (let j = 0; j < net.nHidden; j++) {
-        let s = net.b1[j];
-        for (let i = 0; i < net.nIn; i++) s += x[i] * net.W1[i][j];
-        z1[j] = s;
-        a1[j] = Math.max(0, s); // ReLU
-      }
-      const z2 = new Array(net.nOut);
-      for (let k = 0; k < net.nOut; k++) {
-        let s = net.b2[k];
-        for (let j = 0; j < net.nHidden; j++) s += a1[j] * net.W2[j][k];
-        z2[k] = s;
-      }
-      // stable softmax
-      const maxZ = Math.max(...z2);
-      const exp = z2.map((z) => Math.exp(z - maxZ));
-      const sum = exp.reduce((a, b) => a + b, 0);
-      const p = exp.map((e) => e / sum);
-      if (cache) { cache.x = x; cache.a1 = a1; cache.z1 = z1; }
-      return p;
-    }
-
-    function backward(net, p, target, cache) {
-      // dL/dz2 = p - y
-      const dz2 = p.map((v, k) => v - target[k]);
-      const dW2 = Array.from({ length: net.nHidden }, () => new Array(net.nOut).fill(0));
-      const db2 = new Array(net.nOut).fill(0);
-      const da1 = new Array(net.nHidden).fill(0);
-      for (let j = 0; j < net.nHidden; j++) {
-        for (let k = 0; k < net.nOut; k++) {
-          dW2[j][k] += cache.a1[j] * dz2[k];
-          da1[j] += net.W2[j][k] * dz2[k];
-        }
-      }
-      for (let k = 0; k < net.nOut; k++) db2[k] += dz2[k];
-      // ReLU
-      const dz1 = da1.map((v, j) => (cache.z1[j] > 0 ? v : 0));
-      const dW1 = Array.from({ length: net.nIn }, () => new Array(net.nHidden).fill(0));
-      const db1 = new Array(net.nHidden).fill(0);
-      for (let i = 0; i < net.nIn; i++) {
-        for (let j = 0; j < net.nHidden; j++) dW1[i][j] += cache.x[i] * dz1[j];
-      }
-      for (let j = 0; j < net.nHidden; j++) db1[j] += dz1[j];
-      return { dW1, db1, dW2, db2 };
-    }
-
-    function stepAdam(net, grads, lr, n) {
-      if (!net.m) {
-        net.m = { W1: net.W1.map((r) => r.map(() => 0)), b1: net.b1.map(() => 0), W2: net.W2.map((r) => r.map(() => 0)), b2: net.b2.map(() => 0) };
-        net.v = { W1: net.W1.map((r) => r.map(() => 0)), b1: net.b1.map(() => 0), W2: net.W2.map((r) => r.map(() => 0)), b2: net.b2.map(() => 0) };
-      }
-      net.t++;
-      const b1 = 0.9, b2 = 0.999, eps = 1e-8;
-      const c1 = 1 - Math.pow(b1, net.t), c2 = 1 - Math.pow(b2, net.t);
-      const upd = (param, grad, m, v) => {
-        m = b1 * m + (1 - b1) * grad;
-        v = b2 * v + (1 - b2) * grad * grad;
-        const mh = m / c1, vh = v / c2;
-        param -= (lr * mh) / (Math.sqrt(vh) + eps);
-        return [param, m, v];
-      };
-      for (let i = 0; i < net.nIn; i++) for (let j = 0; j < net.nHidden; j++) {
-        const [p, m, v] = upd(net.W1[i][j], grads.dW1[i][j] / n, net.m.W1[i][j], net.v.W1[i][j]);
-        net.W1[i][j] = p; net.m.W1[i][j] = m; net.v.W1[i][j] = v;
-      }
-      for (let j = 0; j < net.nHidden; j++) {
-        const [p, m, v] = upd(net.b1[j], grads.db1[j] / n, net.m.b1[j], net.v.b1[j]);
-        net.b1[j] = p; net.m.b1[j] = m; net.v.b1[j] = v;
-      }
-      for (let j = 0; j < net.nHidden; j++) for (let k = 0; k < net.nOut; k++) {
-        const [p, m, v] = upd(net.W2[j][k], grads.dW2[j][k] / n, net.m.W2[j][k], net.v.W2[j][k]);
-        net.W2[j][k] = p; net.m.W2[j][k] = m; net.v.W2[j][k] = v;
-      }
-      for (let k = 0; k < net.nOut; k++) {
-        const [p, m, v] = upd(net.b2[k], grads.db2[k] / n, net.m.b2[k], net.v.b2[k]);
-        net.b2[k] = p; net.m.b2[k] = m; net.v.b2[k] = v;
-      }
-    }
-
-    function stepSGD(net, grads, lr, n, mom = 0.9) {
-      if (!net.vw) {
-        net.vw = { W1: net.W1.map((r) => r.map(() => 0)), b1: net.b1.map(() => 0), W2: net.W2.map((r) => r.map(() => 0)), b2: net.b2.map(() => 0) };
-      }
-      const upd = (param, grad, v) => {
-        const nv = mom * v - lr * grad;
-        return [param + nv, nv];
-      };
-      for (let i = 0; i < net.nIn; i++) for (let j = 0; j < net.nHidden; j++) {
-        const [p, v] = upd(net.W1[i][j], grads.dW1[i][j] / n, net.vw.W1[i][j]);
-        net.W1[i][j] = p; net.vw.W1[i][j] = v;
-      }
-      for (let j = 0; j < net.nHidden; j++) {
-        const [p, v] = upd(net.b1[j], grads.db1[j] / n, net.vw.b1[j]);
-        net.b1[j] = p; net.vw.b1[j] = v;
-      }
-      for (let j = 0; j < net.nHidden; j++) for (let k = 0; k < net.nOut; k++) {
-        const [p, v] = upd(net.W2[j][k], grads.dW2[j][k] / n, net.vw.W2[j][k]);
-        net.W2[j][k] = p; net.vw.W2[j][k] = v;
-      }
-      for (let k = 0; k < net.nOut; k++) {
-        const [p, v] = upd(net.b2[k], grads.db2[k] / n, net.vw.b2[k]);
-        net.b2[k] = p; net.vw.b2[k] = v;
-      }
-    }
-
-    function trainEpoch(net, data, lr, optim, seed) {
-      const n = data.X.length;
-      const order = Array.from({ length: n }, (_, i) => i);
-      const rng = mulberry32(seed + order.length);
-      for (let i = n - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
-      const acc = { dW1: net.W1.map((r) => r.map(() => 0)), db1: net.b1.map(() => 0), dW2: net.W2.map((r) => r.map(() => 0)), db2: net.b2.map(() => 0) };
-      let loss = 0;
-      for (const idx of order) {
-        const cache = {};
-        const p = forward(net, data.X[idx], cache);
-        loss += -Math.log(Math.max(p[data.y[idx]], 1e-12));
-        const g = backward(net, p, data.Y[idx], cache);
-        for (let i = 0; i < net.nIn; i++) for (let j = 0; j < net.nHidden; j++) acc.dW1[i][j] += g.dW1[i][j];
-        for (let j = 0; j < net.nHidden; j++) acc.db1[j] += g.db1[j];
-        for (let j = 0; j < net.nHidden; j++) for (let k = 0; k < net.nOut; k++) acc.dW2[j][k] += g.dW2[j][k];
-        for (let k = 0; k < net.nOut; k++) acc.db2[k] += g.db2[k];
-      }
-      if (optim === "adam") stepAdam(net, acc, lr, n);
-      else stepSGD(net, acc, lr, n);
-      return loss / n;
-    }
-
-    function accuracy(net, data) {
-      let c = 0;
-      for (let i = 0; i < data.X.length; i++) {
-        const p = forward(net, data.X[i], null);
-        if ((p[0] >= p[1] ? 0 : 1) === data.y[i]) c++;
-      }
-      return c / data.X.length;
-    }
-
-    // === UI ===
-    const boundary = document.getElementById("boundary");
-    const bctx = boundary.getContext("2d");
-    const lossC = document.getElementById("loss");
-    const lctx = lossC.getContext("2d");
-    let net = null, data = null, losses = [], epoch = 0, playing = false, timer = null, seed = 0;
-
-    function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
-
-    function reset() {
-      stop();
-      seed = 0;
-      epoch = 0;
-      losses = [];
-      const kind = document.getElementById("dataset").value;
-      const hidden = Number(document.getElementById("hidden").value);
-      data = makeData(kind, 240, 3);
-      net = initNet(2, hidden, 2, seed);
-      document.getElementById("arch").textContent = `2 → ${hidden} (ReLU) → 2 (softmax)  ·  cross-entropy  ·  ${document.getElementById("optim").value}`;
-      render();
-    }
-
-    function tick() {
-      const lr = Number(document.getElementById("lr").value);
-      const optim = document.getElementById("optim").value;
-      // a few epochs per frame for visual speed
-      for (let i = 0; i < 3; i++) {
-        const L = trainEpoch(net, data, lr, optim, epoch + seed);
-        losses.push(L);
-        epoch++;
-      }
-      render();
-      if (epoch >= 400) stop();
-    }
-
-    function play() {
-      if (playing) return;
-      playing = true;
-      document.getElementById("playBtn").textContent = "Pause";
-      timer = setInterval(tick, 50);
-    }
-    function stop() {
-      playing = false;
-      clearInterval(timer);
-      document.getElementById("playBtn").textContent = "Train";
-    }
-
-    function render() {
-      const dpr = window.devicePixelRatio || 1;
-      // boundary
-      const w = boundary.clientWidth || 480, h = 400;
-      boundary.width = w * dpr; boundary.height = h * dpr; boundary.style.height = h + "px";
-      bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      bctx.clearRect(0, 0, w, h);
-      const xs = data.X.map((p) => p[0]), ys = data.X.map((p) => p[1]);
-      const minX = Math.min(...xs) - 0.4, maxX = Math.max(...xs) + 0.4;
-      const minY = Math.min(...ys) - 0.4, maxY = Math.max(...ys) + 0.4;
-      const pad = 10;
-      const res = 4;
-      for (let py = 0; py < h; py += res) {
-        for (let px = 0; px < w; px += res) {
-          const x = minX + ((px - pad) / (w - 2 * pad)) * (maxX - minX);
-          const y = minY + (1 - (py - pad) / (h - 2 * pad)) * (maxY - minY);
-          const p = forward(net, [x, y], null);
-          const cls = p[0] >= p[1] ? 0 : 1;
-          const conf = Math.abs(p[0] - p[1]);
-          bctx.fillStyle = cls
-            ? `rgba(220,38,38,${0.15 + conf * 0.45})`
-            : `rgba(37,99,235,${0.15 + conf * 0.45})`;
-          bctx.fillRect(px, py, res, res);
-        }
-      }
-      data.X.forEach((pt, i) => {
-        const px = pad + ((pt[0] - minX) / (maxX - minX)) * (w - 2 * pad);
-        const py = pad + (1 - (pt[1] - minY) / (maxY - minY)) * (h - 2 * pad);
-        bctx.beginPath();
-        bctx.arc(px, py, 3.2, 0, Math.PI * 2);
-        bctx.fillStyle = data.y[i] ? "#dc2626" : "#2563eb";
-        bctx.fill();
-        bctx.strokeStyle = css("--surface"); bctx.lineWidth = 1; bctx.stroke();
-      });
-
-      // loss
-      const lw = lossC.clientWidth || 400, lh = 400;
-      lossC.width = lw * dpr; lossC.height = lh * dpr; lossC.style.height = lh + "px";
-      lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      lctx.clearRect(0, 0, lw, lh);
-      const lp = { l: 44, r: 10, t: 14, b: 30 };
-      if (losses.length) {
-        const logL = losses.map((v) => Math.log(Math.max(v, 1e-9)));
-        const maxL = Math.max(...logL), minL = Math.min(...logL);
-        const lx = (i) => lp.l + (i / Math.max(losses.length - 1, 1)) * (lw - lp.l - lp.r);
-        const ly = (v) => lp.t + (1 - (v - minL) / (maxL - minL || 1)) * (lh - lp.t - lp.b);
-        const muted = css("--muted"), border = css("--border"), accent = css("--accent");
-        lctx.strokeStyle = border; lctx.fillStyle = muted; lctx.font = "11px ui-monospace, monospace";
-        for (let g = 0; g <= 4; g++) {
-          const v = minL + ((maxL - minL) * g) / 4;
-          const yy = ly(v);
-          lctx.beginPath(); lctx.moveTo(lp.l, yy); lctx.lineTo(lw - lp.r, yy); lctx.stroke();
-          lctx.textAlign = "right"; lctx.fillText(Math.exp(v).toFixed(3), lp.l - 6, yy + 3);
-        }
-        lctx.strokeStyle = accent; lctx.lineWidth = 2; lctx.beginPath();
-        logL.forEach((v, i) => (i ? lctx.lineTo(lx(i), ly(v)) : lctx.moveTo(lx(i), ly(v))));
-        lctx.stroke();
-        if (logL.length) {
-          lctx.fillStyle = accent;
-          lctx.beginPath(); lctx.arc(lx(logL.length - 1), ly(logL[logL.length - 1]), 4, 0, Math.PI * 2); lctx.fill();
-        }
-        lctx.fillStyle = muted; lctx.textAlign = "left";
-        lctx.fillText("epoch 0", lp.l, lh - 8);
-        lctx.textAlign = "right"; lctx.fillText("epoch " + losses.length, lw - lp.r, lh - 8);
-      }
-
-      const acc = accuracy(net, data);
-      const cur = losses.length ? losses[losses.length - 1] : NaN;
-      document.getElementById("stats").innerHTML = `
-        <div class="stat"><div class="k">epoch</div><div class="v">${epoch}</div></div>
-        <div class="stat"><div class="k">loss</div><div class="v">${Number.isFinite(cur) ? cur.toFixed(4) : "—"}</div></div>
-        <div class="stat"><div class="k">train accuracy</div><div class="v ${acc > 0.95 ? "good" : ""}">${(acc * 100).toFixed(1)}%</div></div>
-        <div class="stat"><div class="k">hidden</div><div class="v">${document.getElementById("hidden").value}</div></div>
-        <div class="stat"><div class="k">optimiser</div><div class="v" style="font-size:14px">${document.getElementById("optim").value}</div></div>
-      `;
-      document.getElementById("hidVal").textContent = document.getElementById("hidden").value;
-      document.getElementById("lrVal").textContent = Number(document.getElementById("lr").value).toFixed(3);
-    }
-
-    document.getElementById("playBtn").addEventListener("click", () => (playing ? stop() : play()));
-    document.getElementById("resetBtn").addEventListener("click", reset);
-    ["dataset", "hidden", "optim", "lr"].forEach((id) =>
-      document.getElementById(id).addEventListener("change", reset)
-    );
-    document.getElementById("hidden").addEventListener("input", () => {
-      document.getElementById("hidVal").textContent = document.getElementById("hidden").value;
-      document.getElementById("lrVal").textContent = Number(document.getElementById("lr").value).toFixed(3);
-    });
-    document.getElementById("lr").addEventListener("input", () => {
-      document.getElementById("lrVal").textContent = Number(document.getElementById("lr").value).toFixed(3);
-    });
-    window.addEventListener("resize", render);
-
-    reset();
-    setTimeout(play, 200);
-  </script>
-
   </main>
-  <!-- share-link: "Copy link" saves this demo's inputs in the URL (?s=...) so the link reopens with the same result. -->
-  <style>
-    .share-link-row { display: flex; justify-content: flex-end; margin: 10px 0 0; }
-    .share-link-btn { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font: inherit; max-width: 100%; }
-    .share-link-btn svg { width: 16px; height: 16px; flex: none; }
-    .share-link-out { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 50; max-width: 560px; margin: 0 auto; display: flex; gap: 8px; align-items: center; padding: 10px 12px; border-radius: 10px; background: #111827; color: #f9fafb; border: 1px solid rgba(255,255,255,.18); box-shadow: 0 10px 30px rgba(0,0,0,.35); font-size: 14px; }
-    .share-link-out input { flex: 1; min-width: 0; font: inherit; font-size: 13px; padding: 6px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,.25); background: #1f2937; color: inherit; }
-    .share-link-out button { font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,.25); background: transparent; color: inherit; cursor: pointer; }
-  </style>
-  <script>
-    (() => {
-      const FIELDS = ["dataset", "hidden", "optim", "lr"];
-      const RUN = null; // a button to press after restoring, for pages that do not recompute on input
-      const $ = (id) => document.getElementById(id);
-      const enc = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      const dec = (s) => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/')))));
-      const value = (f) => (f.type === 'checkbox' ? f.checked : f.value);
-      const DEFAULTS = Object.fromEntries(FIELDS.filter((id) => $(id)).map((id) => [id, value($(id))]));
-      // Only what differs from the page's own starting values goes in the link, so it stays short.
-      const read = () => {
-        const o = {};
-        for (const id of FIELDS) { const f = $(id); if (f && value(f) !== DEFAULTS[id]) o[id] = value(f); }
-        return o;
-      };
-      const apply = (o) => {
-        for (const id of FIELDS) {
-          const f = $(id);
-          if (!f || !(id in o)) continue;
-          if (f.type === 'checkbox') f.checked = !!o[id];
-          else if (f.tagName === 'SELECT' && ![...f.options].some((op) => op.value === String(o[id]))) continue;
-          else f.value = o[id];
-          f.dispatchEvent(new Event('input', { bubbles: true }));
-          f.dispatchEvent(new Event('change', { bubbles: true }));
-        }
-        const run = RUN && $(RUN);
-        if (run?.tagName === 'FORM') run.requestSubmit(); else run?.click();
-      };
-      const show = (url) => {
-        document.querySelector('.share-link-out')?.remove();
-        const box = document.createElement('div');
-        box.className = 'share-link-out';
-        box.setAttribute('role', 'status');
-        box.innerHTML = '<span>Link copied</span><input readonly aria-label="Shareable link"><button type="button">Close</button>';
-        box.querySelector('input').value = url;
-        box.querySelector('button').addEventListener('click', () => box.remove());
-        document.body.append(box);
-        return box;
-      };
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'btn share-link-btn';
-      btn.title = 'Copy a link that reopens this demo with your current inputs';
-      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span>Copy link</span>';
-      btn.addEventListener('click', async () => {
-        const url = `${location.origin}${location.pathname}?s=${enc(read())}`;
-        btn.dataset.link = url;
-        const box = show(url);
-        try { await navigator.clipboard.writeText(url); }
-        catch { box.querySelector('span').textContent = 'Copy this link:'; box.querySelector('input').select(); }
-        if (url.length > 8000) box.querySelector('span').textContent = 'Long link (some apps may cut it):';
-      });
-      // In the header's action row when it fits; on its own row under the header when it would push the page sideways.
-      const actions = document.querySelector('header .actions') || document.querySelector('.actions');
-      const row = document.createElement('div');
-      row.className = 'share-link-row';
-      const place = () => {
-        if (!actions) { if (!row.isConnected) { row.append(btn); document.body.prepend(row); } return; }
-        if (btn.parentElement !== actions) actions.append(btn);
-        if (actions.getBoundingClientRect().right > document.documentElement.clientWidth + 1) {
-          row.append(btn);
-          (actions.closest('header') || actions).after(row);
-        } else row.remove();
-      };
-      place();
-      let resizeTimer = 0;
-      window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(place, 150); });
-      const s = new URLSearchParams(location.search).get('s');
-      if (s) {
-        let o = null;
-        try { o = dec(s); } catch { /* a damaged link just opens the demo as normal */ }
-        if (o && typeof o === 'object') {
-          const go = () => setTimeout(() => apply(o), 80);
-          if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
-        }
-      }
-    })();
-  </script>
-  <!-- site-fixes-js --><script>
-    (() => {
-      const FOCUSABLE = 'a[href],button,input,select,textarea,[tabindex]';
-      const fix = () => {
-        for (const el of document.querySelectorAll('body *')) {
-          if (el.hasAttribute('tabindex') || el.closest('svg')) continue;
-          const cs = getComputedStyle(el);
-          if (!/(auto|scroll)/.test(cs.overflowX + cs.overflowY)) continue;
-          if (el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1) continue;
-          if (el.querySelector(FOCUSABLE)) continue;
-          el.tabIndex = 0;
-          el.setAttribute('data-scroll-focus', '');
-        }
-      };
-      let t = 0;
-      const soon = () => { clearTimeout(t); t = setTimeout(fix, 400); };
-      window.addEventListener('load', () => { fix(); new MutationObserver(soon).observe(document.body, { childList: true, subtree: true }); });
-      window.addEventListener('resize', soon);
-    })();
-  </script>
-  
-<!-- three-3d:start v1 -->
-<style>
-  .nn3d { position: relative; margin-top: 14px; border-radius: 14px; overflow: hidden; background: var(--surface-2, #f3f4f6); height: 320px; touch-action: none; cursor: grab; }
-  .nn3d canvas { display: block; width: 100% !important; height: 100% !important; }
-  .nn3d .hint { position: absolute; left: 12px; bottom: 10px; font-size: 12px; color: var(--muted, #6b7280); pointer-events: none; }
-</style>
-<script type="module">
-  // The network itself in 3D (three.js): input, hidden and output layers as
-  // spheres, every weight as a line — blue for positive, red for negative,
-  // brighter for larger. It reads the live weights, so you can watch training
-  // reshape them. Drag to turn it.
-  import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.min.js';
-  const anchor = document.getElementById('arch');
-  if (anchor) {
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const box = document.createElement('div');
-    box.className = 'nn3d'; box.setAttribute('role', 'img');
-    box.setAttribute('aria-label', 'The neural network in 3D: nodes per layer and every weight, coloured by sign');
-    box.innerHTML = '<span class="hint">Live weights · blue = positive, red = negative · drag to turn</span>';
-    anchor.after(box);
-    let renderer;
-    try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
-    catch { box.remove(); }
-    if (renderer) {
-      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-      box.prepend(renderer.domElement);
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(40, 2, 0.1, 100);
-      scene.add(new THREE.HemisphereLight(0xffffff, 0x445066, 1.2));
-      const key = new THREE.DirectionalLight(0xffffff, 1.2); key.position.set(3, 5, 6); scene.add(key);
-      const root = new THREE.Group(); scene.add(root);
-      let sig = '', lines = null, nodes = [];
-      const pos = { in: [], hid: [], out: [] };
-      const nodeGeo = new THREE.SphereGeometry(0.16, 24, 16);
-      const mat = { in: new THREE.MeshStandardMaterial({ color: 0x64748b }), hid: new THREE.MeshStandardMaterial({ color: 0x7c3aed }), out: new THREE.MeshStandardMaterial({ color: 0x0ea5e9 }) };
-      function column(n, x) {
-        // hidden units sit on a ring so a 32-wide layer still reads clearly
-        return Array.from({ length: n }, (_, i) => {
-          if (n <= 4) return new THREE.Vector3(x, (i - (n - 1) / 2) * 0.8, 0);
-          const a = (i / n) * Math.PI * 2; return new THREE.Vector3(x, Math.cos(a) * 1.4, Math.sin(a) * 1.4);
-        });
-      }
-      function rebuild(nIn, nHid, nOut) {
-        nodes.forEach((m) => root.remove(m)); nodes = [];
-        if (lines) { root.remove(lines); lines.geometry.dispose(); lines.material.dispose(); }
-        pos.in = column(nIn, -2.4); pos.hid = column(nHid, 0); pos.out = column(nOut, 2.4);
-        for (const [k, arr] of Object.entries(pos)) for (const p of arr) { const s = new THREE.Mesh(nodeGeo, mat[k]); s.position.copy(p); root.add(s); nodes.push(s); }
-        const segs = nIn * nHid + nHid * nOut;
-        const g = new THREE.BufferGeometry();
-        g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(segs * 6), 3));
-        g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(segs * 6), 3));
-        lines = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9 }));
-        root.add(lines);
-      }
-      const blue = new THREE.Color(0x2563eb), red = new THREE.Color(0xdc2626), faint = new THREE.Color(0xcbd5e1);
-      function paint(n) {
-        const P = lines.geometry.attributes.position.array, C = lines.geometry.attributes.color.array;
-        let k = 0, max = 1e-9;
-        for (const row of [...n.W1, ...n.W2]) for (const w of row) max = Math.max(max, Math.abs(w));
-        const put = (a, b, w) => {
-          const c = faint.clone().lerp(w >= 0 ? blue : red, Math.min(1, Math.abs(w) / max) ** 0.7);
-          P.set([a.x, a.y, a.z, b.x, b.y, b.z], k * 6); C.set([c.r, c.g, c.b, c.r, c.g, c.b], k * 6); k++;
-        };
-        for (let i = 0; i < n.nIn; i++) for (let j = 0; j < n.nHidden; j++) put(pos.in[i], pos.hid[j], n.W1[i][j]);
-        for (let j = 0; j < n.nHidden; j++) for (let o = 0; o < n.W2[j].length; o++) put(pos.hid[j], pos.out[o], n.W2[j][o]);
-        lines.geometry.attributes.position.needsUpdate = true; lines.geometry.attributes.color.needsUpdate = true;
-      }
-      const orbit = { yaw: -0.5, pitch: 0.25, drag: false, x: 0, y: 0, auto: !reduce };
-      box.addEventListener('pointerdown', (e) => { orbit.drag = true; orbit.auto = false; orbit.x = e.clientX; orbit.y = e.clientY; box.setPointerCapture(e.pointerId); });
-      box.addEventListener('pointermove', (e) => { if (!orbit.drag) return; orbit.yaw += (e.clientX - orbit.x) * 0.01; orbit.pitch = Math.max(-1, Math.min(1, orbit.pitch + (e.clientY - orbit.y) * 0.01)); orbit.x = e.clientX; orbit.y = e.clientY; });
-      box.addEventListener('pointerup', () => { orbit.drag = false; });
-      const fit = () => { const w = box.clientWidth, h = box.clientHeight; if (w && h) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); } };
-      new ResizeObserver(fit).observe(box); fit();
-      camera.position.set(0, 0, 5.6);
-      let last = 0, raf = 0, visible = true;
-      new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !raf) raf = requestAnimationFrame(tick); }).observe(box);
-      function tick(t) {
-        raf = 0;
-        if (!visible || document.hidden) return;
-        raf = requestAnimationFrame(tick);
-        // `net` is the page's own network (a global let in the demo script)
-        const n = typeof net !== 'undefined' ? net : null;
-        if (n) {
-          const s = `${n.nIn}-${n.nHidden}-${n.W2[0]?.length}`;
-          if (s !== sig) { sig = s; rebuild(n.nIn, n.nHidden, n.W2[0].length); last = 0; }
-          if (t - last > 120) { paint(n); last = t; }
-        }
-        if (orbit.auto) orbit.yaw += 0.003;
-        root.rotation.set(orbit.pitch, orbit.yaw, 0);
-        renderer.render(scene, camera);
-      }
-      document.addEventListener('visibilitychange', () => { if (!document.hidden && visible && !raf) raf = requestAnimationFrame(tick); });
-      raf = requestAnimationFrame(tick);
-    }
-  }
-</script>
-<!-- three-3d:end -->
+<script type="module" src="app.js"></script>
 <!-- fx:v2 --><script type="module" src="fx.js"></script><!-- /fx:v2 -->
 </body>
 </html>
